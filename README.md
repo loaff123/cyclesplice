@@ -1,5 +1,7 @@
 # CycleSplice
 
+[Try CycleSplice · 在线体验](https://loaff123.github.io/cyclesplice/)
+
 On a simulated wind turbine load history, resetting rainflow counting at four equally spaced file boundaries reduces the fourth-power range sum by **7.69%**. Moving just the boundaries changes that reduction to anywhere from **1.96% to 14.35%** across the allowed layouts.
 
 CycleSplice shows which pairs of peaks and valleys changed. It searches the full set of permitted file lengths, checks a split you specify and gives you a streaming counter for processing contiguous records without resets. The example uses derived [OpenFAST simulation data](REPORT.md#data), with no field observations. This is a signal processing audit. The score cannot predict life or certify safety.
