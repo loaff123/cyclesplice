@@ -1,0 +1,76 @@
+{
+  "node": "v24.22.3",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "platform": "linux",
+  "arch": "x64",
+  "peakKiB": 223916,
+  "seed": 713383,
+  "rows": [
+    {
+      "label": "blade incremental DP",
+      "runs": 3,
+      "meanMs": 57.3243,
+      "maxMs": 76.0772
+    },
+    {
+      "label": "blade offline suffix",
+      "runs": 3,
+      "meanMs": 420.4678,
+      "maxMs": 430.7916
+    },
+    {
+      "label": "4 samples brute",
+      "runs": 800,
+      "meanMs": 0.0033,
+      "maxMs": 0.1808
+    },
+    {
+      "label": "4 samples incremental DP",
+      "runs": 800,
+      "meanMs": 0.016,
+      "maxMs": 1.3703
+    },
+    {
+      "label": "21 samples brute",
+      "runs": 3,
+      "meanMs": 19.4285,
+      "maxMs": 35.073
+    },
+    {
+      "label": "21 samples incremental DP",
+      "runs": 3,
+      "meanMs": 0.1881,
+      "maxMs": 0.3135
+    },
+    {
+      "label": "1025 samples unrestricted",
+      "runs": 1,
+      "meanMs": 773.6595,
+      "maxMs": 773.6595
+    },
+    {
+      "label": "million samples repeating 4096",
+      "runs": 1,
+      "meanMs": 352.2441,
+      "maxMs": 352.2441
+    },
+    {
+      "label": "100000 shrinking ranges",
+      "runs": 1,
+      "meanMs": 31.7818,
+      "maxMs": 31.7818
+    }
+  ],
+  "streamed": {
+    "count": 1000000,
+    "score": "63162234174282369962751979681223304209248341514002909210215763438618",
+    "depth": 9,
+    "depthAtBatchEnds": 9
+  },
+  "descending": {
+    "count": 100000,
+    "score": "2000050000333333333329999",
+    "depth": 100000
+  },
+  "stressPartitions": "227910756065483007"
+}

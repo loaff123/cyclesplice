@@ -1,0 +1,17 @@
+{
+  "name": "cyclesplice",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "license": "MIT AND Apache-2.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "test": "sh tests/run.sh"
+  },
+  "devDependencies": {
+    "axe-core": "4.11.0",
+    "playwright": "1.62.1"
+  }
+}

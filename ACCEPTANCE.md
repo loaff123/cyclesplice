@@ -1,0 +1,7 @@
+# Release criteria
+
+* Audit a finite, contiguous, integer scalar history. Compare a single stream to files that share one endpoint, finalising residual half cycles at every cut. Use twice the sum of weighted range powers with integer exponents 1–10. Include one independent public engineering case and an analytic reversal example. No life inference.
+* Find and replay global minimum and maximum over all partitions with a given file count and inclusive length bounds in intervals. Keep deterministic witnesses, exact integer scores, number of feasible and tied optimal partitions. Compare to even spacing and direct enumeration on identical small inputs.
+* Verify at least 500 histories against an independent cycle counter, including plateaus, ties and endpoint conventions. Check stream invariance at arbitrary file boundaries, 250 or more direct partition searches, total variation at exponent 1, malformed inputs and a deliberately damaged report. Fail on any mismatch.
+* Single JS thread under 10 seconds and 512 MiB peak RSS per benchmark on test Linux host. Include 1025 samples, 8 files, 10th power and 1 million streamed samples. Disclose adverse cases.
+* Desktop and two mobile Chromium widths under /cyclesplice/, English and Chinese, keyboard, touch, editing, comparing, locating changed cycles, export, refresh, console, resource paths, axe with no serious or critical findings. Offline CLI and clean build from archive. Review data rights, commit history and all outputs.

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>CycleSplice · Rainflow audit</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<header>
+  <div class="wrap row">
+    <span class="brand"><svg aria-hidden="true" viewBox="0 0 42 38" width="42" height="38"><path d="M2 22L9 22L16 5L24 33L31 16L40 16" stroke="#81e1ce" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.3" fill="none"/><path d="M24 2V17M24 22V36" stroke="#ffae6c" stroke-dasharray="4 3" stroke-width="2.4"/></svg>CycleSplice</span>
+    <span class="sub" data-zh="雨流计数审查">Rainflow audit</span>
+    <button id="guide" data-zh="原理">Method</button>
+    <button id="lang" lang="zh-Hans">中文</button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <div>
+      <h1 data-zh="分段如何影响计数？">What changes at a file boundary?</h1>
+      <p data-zh="同一段连续载荷，一次完整计数，另一次在每个文件开头重新计数。比较循环范围的加权幂和，找出哪些循环发生了变化。">Count the same load history in one pass and again with a reset at each file. Compare the weighted sum of cycle range powers and trace the cycles that changed.</p>
+    </div>
+    <div class="panel input">
+      <div class="row">
+        <select id="example" aria-label="Load history"></select>
+        <button id="edit" class="primary" data-zh="编辑">Edit case</button>
+      </div>
+      <div class="row">
+        <span id="dimensions"></span>
+        <button id="upload" data-zh="导入">Import</button>
+        <input type="file" id="file" hidden accept=".json,application/json">
+        <button id="download" data-zh="导出 JSON">Export JSON</button>
+      </div>
+      <p id="notice" role="status"></p>
+    </div>
+  </section>
+  <p id="source"></p>
+  <section class="panel board">
+    <div class="row heading">
+      <h2 data-zh="与连续计数相比">Change from one pass</h2>
+      <p id="scope"></p>
+    </div>
+    <div class="modes" role="group" aria-label="File boundaries" id="modes">
+      <div id="continuous"></div>
+      <button id="minimum"></button>
+      <button id="even"></button>
+      <button id="maximum"></button>
+      <button id="specified" hidden></button>
+    </div>
+    <p id="summary" role="status"></p>
+    <div class="legend row">
+      <span class="history" data-zh="载荷">Load</span>
+      <span class="cut" data-zh="文件分界">File boundary</span>
+      <span id="marker"></span>
+      <button id="full" data-zh="显示全程">Show full trace</button>
+    </div>
+    <svg id="plot" role="img" aria-label="Load by sample"></svg>
+    <div class="scrub row">
+      <label for="cursor" data-zh="查看采样点">Inspect sample</label>
+      <input type="range" id="cursor" min="0" value="0" step="1">
+      <output for="cursor" id="reading"></output>
+    </div>
+    <div class="row highlight">
+      <p id="pair" aria-live="polite"></p>
+      <button id="focusCycle" data-zh="放大该循环">Zoom to cycle</button>
+    </div>
+    <details>
+      <summary data-zh="精确分数与分段统计">Exact scores and partition counts</summary>
+      <p data-zh="分数是范围幂和的两倍。半循环权重为 1，完整循环权重为 2。百分比按未舍入的连续计数分数计算。">The score is twice the weighted range power sum. Each half cycle contributes one range power, each full cycle two. Percent changes use the unrounded one-pass score.</p>
+      <div id="raw"></div>
+    </details>
+  </section>
+  <div class="grid">
+    <section class="panel">
+      <div class="row heading">
+        <h2 data-zh="循环变化">Changed cycles</h2>
+        <div class="row filters" id="filters" role="group" aria-label="Filter cycles">
+          <button id="lost"></button>
+          <button id="added"></button>
+        </div>
+      </div>
+      <p class="hint" data-zh="按起止采样点配对，以半循环为单位计算净变化。按分数影响从大到小排列，选择一行在图中查看。平台的代表点可能改变，范围分布和总分仍可相同。">Match cycles by their sample endpoints, then compare half-cycle counts. Select a row to locate it on the trace. The largest score contributions come first. Splitting a plateau may move an endpoint without changing the range distribution or score.</p>
+      <div class="columns">
+        <span data-zh="采样点">Samples</span>
+        <span data-zh="范围">Range</span>
+        <span data-zh="半循环">Halves</span>
+        <span data-zh="分数变化">Δ score</span>
+      </div>
+      <div id="changes"></div>
+      <div class="row pager" id="pager">
+        <button id="prev" aria-label="Previous page">←</button>
+        <span id="page"></span>
+        <button id="next" aria-label="Next page">→</button>
+      </div>
+    </section>
+    <section class="panel">
+      <h2 data-zh="逐文件计数">Inside each file</h2>
+      <p class="hint" data-zh="点击文件放大。相邻文件共用端点。每次重新计数都会结算剩余半循环，未闭合的循环无法延续到下一文件。">Select a file to zoom in. Neighbours share one sample. A reset counts residual half cycles at each file end, so open cycles cannot carry over.</p>
+      <div class="columns file">
+        <span data-zh="采样点">Samples</span>
+        <span data-zh="整循环">Full</span>
+        <span data-zh="半循环">Half</span>
+        <span data-zh="分数">Score</span>
+      </div>
+      <div id="files"></div>
+      <p id="total" class="hint"></p>
+    </section>
+  </div>
+  <footer><p data-zh="仅审查连续记录中重置计数的影响。不得直接拼接有缺失的数据。计算在浏览器内完成。结果不可用于预测寿命或判定安全。">Audit resets on a contiguous record only. Never join across missing samples. All calculations run in your browser. Do not use these scores to predict fatigue life or certify safety.</p>
+  <a href="./LICENSE" data-zh="来源和许可">Sources and licences</a></footer>
+</main>
+<dialog id="method" aria-labelledby="methodTitle">
+  <h2 id="methodTitle" data-zh="分段为何重要">Why boundaries matter</h2>
+  <p data-zh="雨流计数从连续信号的峰谷中提取循环。范围是两个端点之差的绝对值。在记录末尾，残余区间各计半个循环。切开文件后独立处理，可能把大范围循环替换为多个较小的循环。">Rainflow counting pairs reversals in the signal. The range is the absolute difference between their loads. Each residual range at the end counts as half a cycle. Processing files independently can replace one large excursion with smaller ranges.</p>
+  <p data-zh="每个文件的长度按采样间隔计。相邻文件包含同一个分界点，因此不会漏掉任何间隔。均分方案将长度尽量平均。最小和最大方案在给定限制下搜索全部分段方式的分数极值。并列时各展示一种方案。">File lengths count sample intervals. Both adjacent files contain the boundary sample, preserving every interval. Even spacing balances lengths. Minimum and maximum search all allowed splits for the lowest and highest reset scores. One representative is shown for each tie.</p>
+  <p data-zh="分数为 Σ u × 范围ᵐ。半循环的 u 为 1，完整循环为 2。指数 m 越大，大范围的影响越突出。设为 1 可核对总变差。分数未考虑材料、平均载荷等因素。">Score = Σ u × rangeᵐ. The weight u is 1 for a half cycle and 2 for a full cycle. Higher exponents put more weight on large ranges. Set m to 1 to check total variation. This metric omits material properties and mean load effects.</p>
+  <p data-zh="导入仅按配置重算，忽略已保存的结果。导出包含连续计数及各分段方式的完整报告。样本索引从 0 开始。">Import recomputes from a profile and ignores saved results. Export includes the one-pass count and all split plans. Sample indices start at zero.</p>
+  <form method="dialog"><button class="primary" data-zh="关闭">Close</button></form>
+</dialog>
+<dialog id="editor" aria-labelledby="editorTitle">
+  <h2 id="editorTitle" data-zh="编辑载荷记录">Edit load history</h2>
+  <form id="form">
+    <label for="samples" data-zh="连续载荷样本">Consecutive load samples</label>
+    <p id="sampleHelp" data-zh="2 至 1025 个整数，绝对值不超过 1000000。用空格、换行或逗号分隔。不得跨越数据缺口。">2–1,025 integers from −1,000,000 to 1,000,000. Separate with spaces, lines or commas. Do not cross a gap in the data.</p>
+    <textarea id="samples" aria-describedby="sampleHelp" spellcheck="false" rows="6" maxlength="24000"></textarea>
+    <div class="formGrid">
+      <label><span data-zh="文件数">Files</span><input id="blocks" type="number" min="1" max="10" required></label>
+      <label><span data-zh="指数 m">Exponent m</span><input id="exponent" type="number" min="1" max="10" required></label>
+      <label><span data-zh="最少间隔数">Min intervals</span><input id="min" type="number" min="1" max="1024" required></label>
+      <label><span data-zh="最多间隔数">Max intervals</span><input id="max" type="number" min="1" max="1024" required></label>
+    </div>
+    <label for="boundaries" data-zh="自定分界点（可选）">Your boundaries (optional)</label>
+    <input id="boundaries" aria-describedby="boundsHelp" type="text" maxlength="80">
+    <p id="boundsHelp" data-zh="按顺序填写内部分界点的样本编号，用空格分隔。首尾不填。文件数为 5 时可填 160 320 480 640。">Enter interior sample indices in order, separated by spaces. Omit the first and last sample. For five files try 160 320 480 640.</p>
+    <p id="constraints"></p>
+    <p role="alert" id="error"></p>
+    <div class="row">
+      <button class="primary" id="apply" data-zh="计算">Calculate</button>
+      <button type="button" id="cancel" data-zh="取消">Cancel</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

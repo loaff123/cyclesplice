@@ -1,0 +1,39 @@
+{
+  "seed": 403053,
+  "ternary": 3276,
+  "random": 500,
+  "anchors": 2,
+  "searches": 3778,
+  "feasible": 41253,
+  "nontrivial": 1408,
+  "exponentOne": 380,
+  "tied": 3385,
+  "negativeControls": 5,
+  "flatPartitions": "10891649009473375",
+  "examples": [
+    {
+      "en": "Wind turbine · blade root",
+      "exhaustive": false,
+      "continuous": "27130725101221513",
+      "partitions": "302586376"
+    },
+    {
+      "en": "Nine reversals",
+      "exhaustive": true,
+      "continuous": "2188",
+      "partitions": "18"
+    },
+    {
+      "en": "A steady climb",
+      "exhaustive": true,
+      "continuous": "8000",
+      "partitions": "315"
+    },
+    {
+      "en": "Flat peaks",
+      "exhaustive": true,
+      "continuous": "56144",
+      "partitions": "28"
+    }
+  ]
+}

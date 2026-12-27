@@ -1,0 +1,20 @@
+{
+  "exponent": 3,
+  "samples": 9,
+  "continuous": "2188",
+  "isolated": "1738",
+  "shared": "2188",
+  "seamVariation": "6",
+  "files": [
+    {
+      "samples": 4,
+      "isolated": "603",
+      "shared": "603"
+    },
+    {
+      "samples": 5,
+      "isolated": "1135",
+      "shared": "1585"
+    }
+  ]
+}

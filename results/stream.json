@@ -1,0 +1,10 @@
+{
+  "seed": 890376,
+  "cases": 650,
+  "prefixes": 5096,
+  "bladeBatchSizes": 7,
+  "invalidProfiles": 34,
+  "fileSets": 60,
+  "invalidFiles": 10,
+  "crlfRows": 30000
+}
